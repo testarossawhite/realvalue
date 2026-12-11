@@ -1,0 +1,13 @@
+{
+  "name": "realvalue",
+  "version": "1.0.0",
+  "description": "RealValue — what your Solana wallet is actually worth if you sold everything today. Pool money verified on-chain. Data by CoinGecko.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test.mjs"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: realvalue
+    runtime: node
+    plan: free
+    buildCommand: "true"
+    startCommand: node server.mjs
+    healthCheckPath: /api/health
+    envVars:
+      - key: COINGECKO_API_KEY
+        sync: false
+      - key: SOLANA_RPC_URL
+        sync: false

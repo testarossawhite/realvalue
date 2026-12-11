@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RealValue — what your Solana wallet is actually worth if you sold today</title>
+<meta name="description" content="Your wallet app multiplies balance by spot price. RealValue checks the money actually sitting in each token's pool, on-chain, and tells you what selling everything today would really get you. Data by CoinGecko.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230e7a4f'/%3E%3Ctext x='50' y='70' font-size='58' font-family='Georgia' fill='%23faf6ee' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">R</div>
+    <div>
+      <h1>RealValue</h1>
+      <p>Paper money vs real money</p>
+    </div>
+  </div>
+  <span class="mode-pill" id="modePill">checking…</span>
+</header>
+
+<main>
+  <section class="hero">
+    <h2>Your wallet says you have <em>$10,000</em>.<br>Can you actually <em>get</em> $10,000?</h2>
+    <p class="lede">Wallet apps multiply your balance by the latest price — the price of the next
+    <em>tiny</em> trade. But a coin is only worth what someone can pay you for it, and in a small pool
+    that money runs out fast. RealValue looks inside each token's pool, counts the real money sitting
+    on the other side <strong>on-chain</strong>, and gives you the honest number: what selling
+    everything today would actually put in your hand.</p>
+
+    <form id="walletForm">
+      <label class="sr" for="walletInput">Solana wallet address</label>
+      <input id="walletInput" name="wallet" autocomplete="off" spellcheck="false"
+             placeholder="Paste a Solana wallet address — no connect, no sign-in, read-only">
+      <button type="submit" class="primary" id="goBtn">Show me the real number</button>
+    </form>
+    <div class="examples" id="examples">
+      <span class="examples-label">No wallet handy? Try a public one, live:</span>
+      <div class="example-row" id="exampleRow"></div>
+      <button type="button" class="ghost" id="demoBtn">or see the labelled demo</button>
+    </div>
+    <p class="hint" id="hint">We read balances from Solana, prices and pools from CoinGecko, then verify
+    every pool's money side directly on-chain. A normal wallet takes a few seconds; a wallet stuffed
+    with memecoins takes longer. The clock below is real — no fake progress bar.</p>
+    <div id="banner"></div>
+  </section>
+
+  <section id="results" hidden></section>
+
+  <section class="how" id="how">
+    <h3>How the real number is worked out</h3>
+    <div class="how-grid">
+      <article>
+        <span class="step">1</span>
+        <h4>Your actual balances</h4>
+        <p>Read straight from Solana — native SOL plus every token account, including Token-2022
+        mints where most memecoins live. CoinGecko has no wallet-holdings endpoint on our plan, so
+        we don't pretend it does.</p>
+      </article>
+      <article>
+        <span class="step">2</span>
+        <h4>Prices and pools from CoinGecko</h4>
+        <p>CoinGecko's onchain API prices each token and lists the pools it trades in — which DEX,
+        paired against what (not always SOL), reported reserves, 24-hour volume. Pools quoting a
+        price wildly different from the token's are thrown out and counted.</p>
+      </article>
+      <article>
+        <span class="step">3</span>
+        <h4>Count the money in the pool, on-chain</h4>
+        <p>Aggregator liquidity can lie — dust pools, stale pools, and the occasional pool reporting
+        billions it does not hold. So we read the pool's actual vault balance from Solana. If the
+        money isn't there, it doesn't count.</p>
+      </article>
+      <article>
+        <span class="step">4</span>
+        <h4>The pool maths</h4>
+        <p>If a pool holds <strong>Q</strong> dollars on the money side and your position is worth
+        <strong>V</strong> at the current price, selling it returns about
+        <strong>Q × V ÷ (Q + V)</strong>. That is exact (before fees) for constant-product pools like
+        PumpSwap and Raydium CPMM, and a labelled approximation for concentrated-liquidity pools and
+        bonding curves. Either way, no sale can take out more money than the pool holds.</p>
+      </article>
+    </div>
+
+    <h3 class="limits-title">What this number is not</h3>
+    <ul class="limits">
+      <li><strong>Before fees and slippage games.</strong> Pool fees (often 0.25–1%+), priority fees and
+      MEV bots all take a bite we don't subtract, because the exact bite depends on how you trade.</li>
+      <li><strong>One pool per token, sold in one go.</strong> A router splitting across pools, or you
+      selling slowly over days while buyers arrive, can do better. Selling into a panic does worse.
+      The slider shows why selling less, more often, keeps more.</li>
+      <li><strong>Concentrated liquidity is approximated.</strong> Orca, Raydium CLMM and Meteora DLMM
+      pools usually pay a small sale slightly better than our formula and a huge sale abruptly worse
+      once the active price range is used up. Those rows are marked “medium confidence”.
+      pump.fun bonding curves use virtual reserves, so we are conservative there.</li>
+      <li><strong>SOL and big stablecoins count as cash.</strong> Their markets are so deep that a
+      haircut would be false precision for a normal wallet. It stops being true at whale size.</li>
+      <li><strong>Proceeds in another token still need a second hop.</strong> If a token's best pool is
+      paired against something other than SOL/USDC/USDT, the row says so — we value what the pool
+      hands back, not the trip home.</li>
+      <li><strong>A snapshot, not a promise.</strong> Prices and pool balances move every slot. Every
+      answer is timestamped in UTC with its Solana slot.</li>
+      <li><strong>“No real exit” is not “worthless forever”.</strong> It means no pool we could verify
+      holds at least $100 on the money side today. Liquidity can come back; paper value just isn't
+      money until it does.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>Data by <a href="https://www.coingecko.com" rel="noopener">CoinGecko</a> · balances and pool vaults
+  from Solana RPC · exit values are RealValue's own calculation, not a CoinGecko field.</p>
+  <p class="foot-small">Built for the CoinGecko × Superteam Long Tail hackathon, Consumer Apps track.
+  Read-only: RealValue never asks you to connect, sign, or approve anything. Not financial advice —
+  it is arithmetic about pools, and pools move.</p>
+</footer>
+<script src="/app.js"></script>
+</body>
+</html>
